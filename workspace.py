@@ -63,9 +63,11 @@ class WorkspaceManager:
                 f"Access Denied: Path '{raw_str}' tries to go out of: {current_ws}"
             )
 
-        git_dir = current_ws / ".git"
-        if resolved == git_dir or git_dir in resolved.parents:
+        relative = resolved.relative_to(current_ws)
+        if ".git" in relative.parts:
             raise PermissionError("Access Denied: Direct access to .git is prohibited.")
+        if resolved.name == ".env":
+            raise PermissionError("Access Denied: .env files are protected.")
 
         return resolved
 

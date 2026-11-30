@@ -133,7 +133,7 @@ def write_file(
     name="delete_file",
     description=(
         "Deletes a specified file from the filesystem. "
-        "Only use this tool if the user asks to delete, remove, or trash a file."
+        "Only use this tool if the user asks to delete, remove, or trash a file. "
         "Never delete files automatically without a clear user request."
     ),
     annotations=ToolAnnotations(
@@ -155,7 +155,7 @@ def delete_file(
 @mcp.tool(
     name="rename_file",
     description=(
-        "Renames a specified file. Will automaticaly create missing folders if needed"
+        "Renames a specified file. Will automatically create missing folders if needed. "
         "Only use this tool if the user explicitly asks to rename, or move file to other folder. "
         "Never rename files automatically without a clear user request."
     ),
@@ -234,7 +234,7 @@ def git_diff(
     name="git_commit",
     description=(
         "Stages files and creates a new Git commit. Only use this tool if the user asks you to commit changes to git. "
-        "There is no separate 'git add' tool. It is done automatically by this tool."
+        "There is no separate 'git add' tool. It is done automatically by this tool. "
         "Always use a clear, descriptive commit message based on actual changes."
     ),
     annotations=ToolAnnotations(
@@ -528,7 +528,7 @@ def repository_check() -> str:
         "2. Check untracked files for artifacts that should not be committed (e.g., *.log files, *.env, temp files). "
         "Warn the user if any suspicious files are found.\n"
         "3. Call `git_diff` to inspect modified code lines.\n"
-        "4. Scan the diff for leftover debugging artifacts, do not call 'read_file' or 'scan_code'\n"
+        "4. Scan the diff for leftover debugging artifacts, do not call 'read_file' or 'search_code'\n"
         "5. Output a clean, structured checklist:\n"
         "   - Repository Hygiene (Staged files vs untracked clutter)\n"
         "   - Leftover Debug / Dead Code (Specify file and line, or state 'Clean')\n"
@@ -619,7 +619,7 @@ def init_and_publish_project() -> str:
         "5. If the user declined or publishing to GitHub or it is still unknown:\n"
         "   - Do not call `github_repo_create`.\n"
         "   - Inform the user that the local repository is ready.\n"
-        "5. Remind user to change workspace to match new folder"
+        "6. Remind user to change workspace to match new folder"
     )
 
 

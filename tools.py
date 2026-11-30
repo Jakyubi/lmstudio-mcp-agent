@@ -209,6 +209,18 @@ def git_diff(repo_path: str = "."):
         raise ToolExecutionError(f"Invalid path: {repo_path}")
 
     try:
+        repo_check = subprocess.run(
+            ["git", "rev-parse", "--is-inside-work-tree"],
+            cwd=repo_path,
+            capture_output=True,
+            text=True,
+            check=False,
+            stdin=subprocess.DEVNULL,
+            timeout=10,
+        )
+        if repo_check.returncode != 0:
+            raise ToolExecutionError(f"Path '{repo_path}' is not a Git repository.")
+
         proc_diff = subprocess.run(
             ["git", "diff", "HEAD"],
             cwd=repo_path,
@@ -257,6 +269,12 @@ def git_diff(repo_path: str = "."):
 
         return report
 
+    except ToolExecutionError:
+        raise
+    except subprocess.TimeoutExpired:
+        raise ToolExecutionError("Git diff exceeded time limit.")
+    except FileNotFoundError:
+        raise ToolExecutionError("'git' command not found. Check git installation.")
     except Exception as e:
         raise ToolExecutionError(f"Git error: {e}")
 
@@ -372,8 +390,14 @@ def git_pull(repo_path: str = "."):
     except subprocess.CalledProcessError as e:
         error_output = (e.stdout + "\n" + e.stderr).strip()
 
-        # In case of conflict take a step back
-        if "conflict" in error_output.lower():
+        merge_head = subprocess.run(
+            ["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"],
+            cwd=repo_path,
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+        if merge_head.returncode == 0:
             subprocess.run(
                 ["git", "merge", "--abort"],
                 cwd=repo_path,
@@ -473,6 +497,18 @@ def git_clone(url: str, target_path: str = "."):
     """Clones a repository into the specified directory."""
     logger.debug(f"git_clone called for {url} into {target_path}")
 
+    url = (url or "").strip()
+
+    if not url.startswith(("https://", "git@")):
+        raise ToolExecutionError(
+            "Only remote repository URLs starting with 'https://' or 'git@' are allowed."
+        )
+
+    if os.path.isdir(target_path) and os.listdir(target_path):
+        raise ToolExecutionError(
+            f"Target directory '{target_path}' already exists and is not empty."
+        )
+
     os.makedirs(target_path, exist_ok=True)
 
     try:
@@ -528,7 +564,7 @@ def search_code(query: str, path: str = ".", max_results: int = 50):
 
     try:
         result = subprocess.run(
-            ["git", "grep", "-n", "-i", "-I", query.strip(), "--", "."],
+            ["git", "grep", "-n", "-i", "-I", "-e", query.strip(), "--", "."],
             cwd=path,
             capture_output=True,
             text=True,

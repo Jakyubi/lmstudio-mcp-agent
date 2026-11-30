@@ -266,7 +266,7 @@ with st.expander("Stats", expanded=False):
     model_info = get_lmstudio_model_info()
 
     if model_info:
-        model_name = model_info.get("id", "Unknonwn model")
+        model_name = model_info.get("id", "Unknown model")
         quantization = model_info.get("quantization", "N/A")
         max_context = model_info.get("loaded_context_length", 0)
 
@@ -458,7 +458,7 @@ if st.session_state.pending_action:
 
     st.markdown("---")
     with st.container(border=True):
-        st.error(f"**Autorization needed:** `{action['name']}`")
+        st.error(f"**Authorization needed:** `{action['name']}`")
         st.write("Check parameters: ")
 
         if action["name"] == "git_commit":
