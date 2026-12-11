@@ -6,9 +6,8 @@ import urllib.parse
 import requests
 import streamlit as st
 from dotenv import load_dotenv
-from openai import OpenAI
-
 from mcp_client import MCPClient
+from openai import OpenAI
 from workspace import WorkspaceManager
 
 # Logging configuration
@@ -26,7 +25,7 @@ load_dotenv()
 # Read environment variables from the .env file to connect with LM Studio
 API_KEY = os.getenv("API_KEY")
 BASE_URL = os.getenv("LM_STUDIO_URL")
-MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8000/sse")
+MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8000/mcp")
 
 
 # Initialize OpenAI client configured for LM Studio

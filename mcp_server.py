@@ -1,12 +1,11 @@
 import logging
 from typing import Annotated
 
+import tools
 import uvicorn
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import Field
-
-import tools
 from workspace import WorkspaceManager
 
 # Logging configuration
@@ -623,7 +622,7 @@ def init_and_publish_project() -> str:
     )
 
 
-app = mcp.sse_app()
+app = mcp.streamable_http_app()
 
 if __name__ == "__main__":
     logger.info("Starting MCP server.")

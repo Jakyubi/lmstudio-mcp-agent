@@ -4,17 +4,17 @@ import threading
 from typing import Any
 
 from mcp import ClientSession
-from mcp.client.sse import sse_client
+from mcp.client.streamable_http import streamable_http_client
 from mcp.types import Tool
 
 logger = logging.getLogger(__name__)
 
 
 class MCPClient:
-    """Manages long-lived SSE transport and MCP session in a background daemon thread."""
+    """Manages long-lived transport and MCP session in a background daemon thread."""
 
-    def __init__(self, sse_url: str = "http://127.0.0.1:8000/sse"):
-        self.sse_url = sse_url
+    def __init__(self, url: str = "http://127.0.0.1:8000/mcp"):
+        self.url = url
         self.loop = asyncio.new_event_loop()
         self.session: ClientSession | None = None
         self.tools: list[Tool] = []
@@ -26,7 +26,7 @@ class MCPClient:
         self._thread = threading.Thread(target=self._run_loop, daemon=True)
         self._thread.start()
 
-        logger.info(f"Connecting MCP client to {sse_url}...")
+        logger.info(f"Connecting MCP client to {url}...")
         if not self._ready.wait(timeout=15.0):
             raise TimeoutError("Timed out while connecting to MCP server.")
         if self._startup_error:
@@ -38,10 +38,14 @@ class MCPClient:
         self.loop.run_until_complete(self._session_worker())
 
     async def _session_worker(self):
-        """Establishing an SSE connection and keeping the MCP session alive."""
+        """Establishing a connection and keeping the MCP session alive."""
         self._close_event = asyncio.Event()
         try:
-            async with sse_client(self.sse_url) as (read_stream, write_stream):
+            async with streamable_http_client(self.url) as (
+                read_stream,
+                write_stream,
+                _,
+            ):
                 async with ClientSession(read_stream, write_stream) as session:
                     self.session = session
                     await self.session.initialize()
