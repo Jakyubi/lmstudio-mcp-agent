@@ -293,9 +293,8 @@ def git_commit(repo_path: str, message: str, files_to_add: str = "."):
 
         for t in targets:
             if t.startswith("-"):
-                return f"Error: Flag '{t}' is not allowed in file targets."
+                raise ToolExecutionError(f"Flag '{t}' is not allowed in file targets.")
 
-        # Phase 1: git add
         subprocess.run(
             ["git", "add", "--"] + targets,
             cwd=repo_path,
@@ -306,7 +305,6 @@ def git_commit(repo_path: str, message: str, files_to_add: str = "."):
             timeout=10,
         )
 
-        # Phase 2: git commit
         commit_result = subprocess.run(
             ["git", "commit", "-m", message],
             cwd=repo_path,
@@ -406,8 +404,8 @@ def git_pull(repo_path: str = "."):
                 check=False,
             )
             raise ToolExecutionError(
-                f"Conflict detected during git pull! Merge was automatically aborted to preserve repository state. "
-                f"Conflicting files need to be resolved manually by the developer.\nDetails:\n{error_output}"
+                f"Conflict detected during git pull. Merge was aborted. "
+                f"Conflicting files need to be resolved manually.\nDetails:\n{error_output}"
             )
 
         raise ToolExecutionError(f"Git error: {error_output}")

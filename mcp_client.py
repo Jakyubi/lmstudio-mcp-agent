@@ -69,7 +69,7 @@ class MCPClient:
             self._ready.set()
 
     def call_tool(self, name: str, arguments: dict[str, Any]) -> tuple[str, bool]:
-        """Thread-safe, synchronous tool invocation for Streamlit."""
+        """Runs a tool call on the client's event loop and waits for the result."""
         if not self.session:
             raise RuntimeError("MCP Session is not active.")
 
@@ -100,6 +100,6 @@ class MCPClient:
         return future.result(timeout=15.0)
 
     def close(self):
-        """Proper closure of the transport and event loop."""
+        """Signals the session worker to close the connection."""
         if self.loop.is_running() and hasattr(self, "_close_event"):
             self.loop.call_soon_threadsafe(self._close_event.set)

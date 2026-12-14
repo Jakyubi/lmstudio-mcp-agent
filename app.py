@@ -10,7 +10,6 @@ from mcp_client import MCPClient
 from openai import OpenAI
 from workspace import WorkspaceManager
 
-# Logging configuration
 logging.basicConfig(
     filename="app_debug.log",
     level=logging.DEBUG,
@@ -22,13 +21,11 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
-# Read environment variables from the .env file to connect with LM Studio
 API_KEY = os.getenv("API_KEY")
 BASE_URL = os.getenv("LM_STUDIO_URL")
 MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8000/mcp")
 
 
-# Initialize OpenAI client configured for LM Studio
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=200.0)
 
 
@@ -124,7 +121,7 @@ def ask_agent(user_input: str, messages_history: list):
             tool_name = tool_call.function.name
             tool_args_str = tool_call.function.arguments
 
-            sanitized_assistant_msg = {
+            assistant_msg = {
                 "role": "assistant",
                 "content": msg.content,
                 "tool_calls": [tool_call.model_dump()],
@@ -143,12 +140,12 @@ def ask_agent(user_input: str, messages_history: list):
                     "tool_call_id": tool_call.id,
                     "name": tool_name,
                     "args": tool_args,
-                    "raw_msg": sanitized_assistant_msg,
+                    "raw_msg": assistant_msg,
                 }
                 logger.info(f"Action {tool_name} paused for user approval.")
                 return
 
-            messages_history.append(sanitized_assistant_msg)
+            messages_history.append(assistant_msg)
 
             with st.status(f"Running tool: {tool_name}", expanded=True) as status:
                 st.write(f"Arguments: `{tool_args_str}`")

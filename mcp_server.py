@@ -23,8 +23,6 @@ mcp = FastMCP("mcp-server")
 
 
 # MCP TOOLS
-
-
 @mcp.tool(
     name="get_current_datetime",
     description="Returns current date and time.",
@@ -495,8 +493,6 @@ def get_recent_commits(
 
 
 # MCP PROMPTS
-
-
 @mcp.prompt(
     name="project_context_refresher",
     description="Reminds what was recently done in the project.",
@@ -517,7 +513,7 @@ def project_context_refresher() -> str:
 
 @mcp.prompt(
     name="repository_check",
-    description="Repository_check audit: checks for leftover debugging artifacts, secrets, and repository clutter.",
+    description="Checks for leftover debugging artifacts, secrets, and repository clutter.",
 )
 def repository_check() -> str:
     return (
