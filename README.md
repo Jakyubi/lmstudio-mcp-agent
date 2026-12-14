@@ -130,7 +130,7 @@ _(Przeglądarka otworzy się automatycznie pod adresem `http://localhost:8501`).
    - Tam podajemy absolutną ścieżkę do folderu, w którym pracujemy (np. `D:/MojeProjekty/TestApp`).
    - Kliknij **Apply workspace**. Agent ma dostęp tylko do tego folderu i jego podfolderów.
 2. **Prompty (Gotowe skrypty):**
-   - W panelu bocznym znajdziesz gotowe przyciski (np. _Init and publish project_, _Pre commit check_).
+   - W panelu bocznym znajdziesz gotowe przyciski (np. _Init and publish project_, _Repository check_).
    - Kliknięcie uruchamia przygotowany ciąg instrukcji, który poprowadzi agenta krok po kroku.
 3. **Akceptacja akcji:**
    - Zaznaczona opcja **Require confirmations** sprawia, że każda potencjalnie niebezpieczna akcja agenta zatrzyma proces.
